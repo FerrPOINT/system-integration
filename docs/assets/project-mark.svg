@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <title>Обмен с внешней системой</title>
+  <rect x="1" y="1" width="94" height="94" rx="22" fill="#18181b" stroke="#628ff1" stroke-width="2"/>
+  <g fill="none" stroke="#89abf4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 37h48l-11-11m11 11L61 48"/>
+    <path d="M72 59H24l11-11M24 59l11 11"/>
+  </g>
+</svg>
