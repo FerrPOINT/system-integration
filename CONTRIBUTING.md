@@ -25,4 +25,62 @@
   установки подтверждаются отдельно.
 
 Проверка форматирования входит в build и не переписывает файлы автоматически.
-Команды исправления стиля и проверки описаны в README.
+Команды приведены в разделе «Проверки и форматирование».
+
+## Локальная разработка
+
+Из корня, после подготовки `.env` по [README](README.md#локальный-запуск):
+
+```sh
+docker compose -p system-integration-load -f compose.yml -f compose.load.yml --profile app build backend
+docker compose -p system-integration-load -f compose.yml -f compose.load.yml --profile app build emulator
+docker compose -p system-integration-load -f compose.yml -f compose.load.yml --profile app up -d --no-build --wait postgres backend emulator
+corepack pnpm --dir frontend install --frozen-lockfile
+corepack pnpm --dir frontend dev
+```
+
+Vite использует 127.0.0.1:19673 и проксирует API на 19680. Эмулятор —
+19681, PostgreSQL — 19632. Если 19673 занят frontend-контейнером этого
+тестового проекта, остановите его до запуска Vite. Для полного E2E верните
+контейнерный frontend на этот порт.
+
+Обычный Compose использует отдельные БД и порты 195xx. Проверки готовности —
+`http://127.0.0.1:19580/actuator/health/readiness` и
+`http://127.0.0.1:19581/actuator/health/readiness`.
+`docker compose --profile app stop` останавливает сервисы.
+`docker compose --profile app down` сохраняет том базы данных.
+
+Для отдельной генерации контрактов:
+
+```sh
+sh ./gradlew :backend:openApiGenerate :backend:generateExchangeApi :emulator:openApiGenerate
+corepack pnpm --dir frontend generate:api
+```
+
+## Проверки и форматирование
+
+Для запуска PostgreSQL integrationTest по [инструкции](README.md#сборка-и-проверки)
+в PowerShell загрузите только нужные переменные из Compose:
+
+```powershell
+$settings = docker compose --profile app config --format json | ConvertFrom-Json
+foreach ($name in 'SI_TEST_DB_PASSWORD', 'SI_EMULATOR_TEST_DB_PASSWORD') {
+    [Environment]::SetEnvironmentVariable($name,
+        [string]$settings.services.postgres.environment.$name, 'Process')
+}
+```
+
+Java проверяется Spotless/google-java-format, frontend — Prettier, ESLint
+и TypeScript. Проверки стиля входят в сборку. Применение форматирования
+запускается явно:
+
+```sh
+sh ./gradlew spotlessCheck
+sh ./gradlew spotlessApply
+corepack pnpm --dir frontend format:check
+corepack pnpm --dir frontend format
+```
+
+В PowerShell вместо `sh ./gradlew` используйте `.\gradlew.bat`.
+Настройки находятся в `.editorconfig`, `build.gradle`,
+`.prettierrc.json`, `.prettierignore` и `.vscode/`.

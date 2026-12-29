@@ -62,6 +62,22 @@ SI_BACKEND_URL=http://127.0.0.1:19680 SI_EMULATOR_URL=http://127.0.0.1:19681 nod
 Проверьте origin/external, новые ID и observedStates в `tests/results/demo.json`.
 Каждый вызов scenarios создаёт шесть новых операций и проверяет свежий обмен.
 
+Шесть сценариев охватывают успех, бизнес-отказ, недоступность исполнителя,
+потерю ответа после исполнения, дубликат и запоздалый результат.
+Для ручной настройки и проверки сбоя на локальном QA используйте ID операции
+из `tests/results/demo.json` или карточки:
+
+```sh
+node tests/demo.mjs fault '<operation-id>' UNAVAILABLE
+node tests/demo.mjs clear '<operation-id>'
+node tests/demo.mjs inspect '<operation-id>'
+```
+
+После исчерпания попыток снимите недоступность, войдите оператором,
+выполните свежую сверку и разрешите повтор с указанием причины.
+Новая серия сохраняет ID операции. Снятие режима потери ответа выпускает
+удержанные события.
+
 Большой исторический набор и его проверка принадлежат [seed/](../seed/README.md).
 Команды `node --env-file=.env tests/demo.mjs seed` и `verify-seed` используют
 по умолчанию локальный load-проект на 196xx. Явный `SI_SEED_TARGET=demo`
